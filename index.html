@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Management | Smart Technology Limited</title>
+<link href="https://fonts.googleapis.com/css2?family=Khand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f4f4f4; --card:#fff; --text:#111; --muted:#5c5c5c; --line:#dcdcdc; --field:#fff; --accent:#000; --on:#fff; --title:#000; }
+  :root[data-theme="dark"] { --bg:#000; --card:#0c0c0c; --text:#f5f5f5; --muted:#a3a3a3; --line:#2c2c2c; --field:#000; --accent:#fff; --on:#000; --title:#fff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Khand, Segoe UI, sans-serif; font-size: 18px; line-height: 1.35; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { background: #000; color: #fff; border-bottom: 1px solid #2c2c2c; padding: 8px 120px 16px; text-align: center; position: relative; }
+  header h1 { font-size: 30px; margin: 0; letter-spacing: .5px; }
+  header p { margin: 0; opacity: .8; }
+  #logout { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: #fff; color: #000; }
+  #theme { position: absolute; z-index: 2; left: 20px; top: 20px; width: 46px; height: 46px; padding: 10px; border-radius: 50%; background: var(--card); color: var(--text); border: 1px solid var(--line); }
+  #theme svg { display: block; width: 100%; height: 100%; }
+  .banner { display: block; margin: 0 auto; object-fit: cover; aspect-ratio: 2 / 1; background: #000; }
+  header .banner { width: min(250px, 100%); }
+  #login .banner { width: calc(100% + 64px); margin: -30px -32px 20px; }
+  h2 { font-size: 22px; margin: 0 0 12px; color: var(--title); }
+  nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; padding: 18px 20px 0; }
+  nav button { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 30px; padding: 8px 22px; }
+  nav button.active { background: var(--accent); border-color: var(--accent); color: var(--on); }
+  main { max-width: 1100px; margin: auto; padding: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: 0 8px 24px #0b153014; }
+  main .card { margin-bottom: 16px; overflow-x: auto; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .grid .card { border-top: 4px solid var(--accent); }
+  .wide { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+  .big { font-size: 52px; font-weight: 700; line-height: 1.1; color: var(--title); }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 15px; letter-spacing: .5px; }
+  input, select, button { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); }
+  input, select { background: var(--field); color: var(--text); }
+  :root[data-theme="dark"] input[type=date] { color-scheme: dark; }
+  button { background: var(--accent); color: var(--on); border: 0; cursor: pointer; font-weight: 600; }
+  button:hover { opacity: .82; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  td button { padding: 3px 12px; margin-right: 6px; font-size: 16px; }
+  #login { width: min(400px, 92%); margin: 0 auto; position: relative; top: 4vh; margin-bottom: 8vh; padding: 30px 32px; overflow: hidden; text-align: center; border-top: 6px solid var(--accent); }
+  #login h1 { margin: 0; font-size: 32px; line-height: 1.15; color: var(--title); }
+  #login p { margin: 6px 0 18px; color: var(--muted); }
+  #login input, #login button { width: 100%; margin-top: 12px; padding: 11px 14px; }
+  #error { color: #e5484d; text-align: center; font-weight: 600; margin: 8px; }
+  #error:empty { display: none; }
+  @media (max-width: 700px) { header { padding: 70px 16px 16px; } #logout { top: 22px; transform: none; } }
+  @media print {
+    :root, :root[data-theme="dark"] { --bg:#fff; --card:#fff; --text:#000; --muted:#444; --line:#ccc; --title:#000; }
+    header { background: none; color: #000; padding: 0; }
+    nav, button { display: none !important; }
+    .card { box-shadow: none; }
+  }
+  dialog { color: var(--text); width: min(620px, 92%); max-height: 80vh; }
+  dialog::backdrop { background: #000a; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<button id="theme" type="button" aria-label="Switch between white and black theme" title="Change theme">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/></svg>
+</button>
+
+<header id="top" hidden>
+  <img class="banner" src="limkokwing-banner .png" alt="Limkokwing University Sierra Leone">
+  <h1>Smart Technology Limited</h1>
+  <p>Computer Inventory &amp; Asset Management System</p>
+  <button id="logout">Log out</button>
+</header>
+
+<p id="error"></p>
+
+<form id="login" class="card" hidden>
+  <img class="banner" src="limkokwing-banner .png" alt="Limkokwing University Sierra Leone">
+  <h1>Smart Technology Limited</h1>
+  <p>Computer Inventory &amp; Asset Management System<br>Administrator login</p>
+  <input id="email" type="email" placeholder="Email" required>
+  <input id="password" type="password" placeholder="Password" required>
+  <button>Log in</button>
+</form>
+
+<nav id="nav" hidden>
+  <button data-page="dashboard">Dashboard and reports</button>
+  <button data-page="assetsPage">Assets</button>
+  <button data-page="assignPage">Assignments</button>
+  <button data-page="maintPage">Maintenance</button>
+</nav>
+
+<main id="assetsPage" hidden>
+  <form id="assetForm" class="card">
+    <h2 id="assetTitle">Register asset</h2>
+    <div class="row">
+      <input name="asset_tag" placeholder="Asset tag (STL-021)" required>
+      <input name="name" placeholder="Asset name" required>
+      <select name="category_id" required></select>
+      <input name="serial_number" placeholder="Serial number" required>
+      <label>Purchased <input name="purchase_date" type="date" required></label>
+      <label>Warranty ends <input name="warranty_expiry" type="date"></label>
+    </div>
+    <button>Save asset</button> <button type="reset">Clear</button>
+  </form>
+  <div class="card"><div class="row"><input id="search" placeholder="Search assets"></div><table id="assetList"></table></div>
+</main>
+
+<main id="assignPage" hidden>
+  <form id="staffForm" class="card">
+    <h2>Add user (staff)</h2>
+    <div class="row">
+      <input name="full_name" placeholder="Full name" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <select name="department_id" required></select>
+      <button>Add user</button>
+    </div>
+  </form>
+  <form id="assignForm" class="card">
+    <h2>Assign asset</h2>
+    <div class="row">
+      <select name="asset_id" required></select>
+      <select name="holder" required></select>
+      <button>Assign</button>
+    </div>
+  </form>
+  <div class="card"><h2>Assignment history</h2><table id="assignList"></table></div>
+</main>
+
+<main id="maintPage" hidden>
+  <form id="maintForm" class="card">
+    <h2>Schedule maintenance</h2>
+    <div class="row">
+      <select name="asset_id" required></select>
+      <input name="description" placeholder="Work needed" required>
+      <label>Due <input name="due_date" type="date" required></label>
+      <button>Schedule</button>
+    </div>
+  </form>
+  <div class="card"><h2>Maintenance records</h2><table id="maintList"></table></div>
+  <div class="card"><h2>Manage users</h2><table id="userList"></table></div>
+</main>
+
+<main id="dashboard" hidden>
+  <p><button onclick="print()">Print report</button></p>
+  <div class="grid">
+    <div class="card"><div>Total ICT assets</div><div class="big" id="total"></div></div>
+    <div class="card"><div>Assets assigned</div><div class="big" id="assigned"></div></div>
+    <div class="card"><div>Maintenance completed</div><div class="big" id="done"></div></div>
+  </div>
+  <div class="grid wide">
+    <div class="card"><h2>Asset status</h2><table id="status"></table></div>
+    <div class="card"><h2>Assets by category</h2><table id="category"></table></div>
+    <div class="card"><h2>Current assignments</h2><table id="holders"></table></div>
+    <div class="card"><h2>Completed maintenance</h2><table id="history"></table></div>
+    <div class="card"><h2>Reminders (overdue or within 30 days)</h2><table id="reminders"></table></div>
+  </div>
+</main>
+
+<dialog id="popup" class="card">
+  <h2>Maintenance and warranty reminders</h2>
+  <p id="popupText"></p>
+  <table id="popupList"></table>
+  <form method="dialog"><p><button>OK</button></p></form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// The publishable key is safe in a web page: Row Level Security protects the data
+const db = supabase.createClient(
+  'https://cceltpnlluuawzwipnwd.supabase.co',
+  'sb_publishable_lvjXV7l41LPN5C8bvV9B5Q_phlSpwfy'
+);
+const $ = id => document.getElementById(id);
+
+// White is the default; the browser remembers the choice
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('theme', theme); } catch (e) {}
+}
+let saved = 'light';
+try { saved = localStorage.getItem('theme') || 'light'; } catch (e) {}
+setTheme(saved);
+
+// Finds the banner even if the file name was saved slightly differently
+document.querySelectorAll('.banner').forEach(img => {
+  const names = ['limkokwing-banner.png', 'limkokwing-banner.png.png',
+    'limkokwing-banner .png.png', 'limkokwing-banner.jpg', 'limkokwing-banner .jpg'];
+  img.onerror = () => { if (names.length) img.src = names.shift(); };
+  img.src = img.getAttribute('src');
+});
+$('theme').onclick = () =>
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+function show(loggedIn) {
+  $('login').hidden = loggedIn;
+  $('nav').hidden = !loggedIn;
+  page(loggedIn ? 'dashboard' : '');
+  $('top').hidden = !loggedIn;
+}
+
+// Builds a table safely (textContent stops typed data running as code)
+function fill(id, headings, rows) {
+  const table = $(id);
+  table.replaceChildren();
+  const add = (cells, tag) => {
+    const tr = table.insertRow();
+    cells.forEach(value => {
+      const cell = document.createElement(tag);
+      if (value instanceof Node) cell.appendChild(value);
+      else cell.textContent = value;
+      tr.appendChild(cell);
+    });
+  };
+  add(headings, 'th');
+  rows.forEach(row => add(row, 'td'));
+  if (!rows.length) add(['Nothing to show'], 'td');
+}
+
+async function read(table, columns) {
+  const { data, error } = await db.from(table).select(columns);
+  if (error) throw error;
+  return data;
+}
+
+let reminded = false;
+
+async function loadDashboard() {
+  const [assets, categories, assignments, maintenance] = await Promise.all([
+    read('assets', 'asset_tag, name, status, warranty_expiry, categories(name)'),
+    read('categories', 'name'),
+    read('assignments', 'assigned_date, returned_date, assets(asset_tag, name), staff(full_name), departments(name)'),
+    read('maintenance', 'description, due_date, completed_date, assets(asset_tag, status)')
+  ]);
+
+  const count = test => assets.filter(test).length;
+  const open = assignments.filter(a => a.returned_date === null);
+  const done = maintenance.filter(m => m.completed_date !== null);
+
+  $('total').textContent = assets.length;
+  $('assigned').textContent = open.length;
+  $('done').textContent = done.length;
+
+  fill('status', ['Status', 'Assets'],
+    ['Available', 'Assigned', 'Under Maintenance', 'Retired']
+      .map(s => [s, count(a => a.status === s)]));
+  fill('category', ['Category', 'Assets'],
+    categories.map(c => [c.name, count(a => a.categories.name === c.name)]));
+  fill('holders', ['Asset', 'Assigned to', 'Since'],
+    open.map(a => [
+      a.assets.asset_tag + ' ' + a.assets.name,
+      a.staff ? a.staff.full_name : a.departments.name + ' department',
+      a.assigned_date
+    ]));
+  fill('history', ['Asset', 'Work done', 'Date'],
+    done.map(m => [m.assets.asset_tag, m.description, m.completed_date]));
+
+  const limit = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const due = maintenance
+    .filter(m => !m.completed_date && m.assets.status !== 'Retired' && m.due_date <= limit)
+    .map(m => [m.assets.asset_tag, 'Maintenance: ' + m.description, m.due_date]);
+  const warranty = assets
+    .filter(a => a.status !== 'Retired' && a.warranty_expiry && a.warranty_expiry <= limit)
+    .map(a => [a.asset_tag, 'Warranty renewal', a.warranty_expiry]);
+  const reminders = [...due, ...warranty].sort((a, b) => a[2].localeCompare(b[2]));
+  fill('reminders', ['Asset', 'Reminder', 'Date'], reminders);
+
+  // Automated pop-up for the administrator, shown once each time the system opens
+  if (!reminded && reminders.length) {
+    $('popupText').textContent = reminders.length +
+      ' maintenance or warranty item(s) are overdue or due within 30 days.';
+    fill('popupList', ['Asset', 'Reminder', 'Date'], reminders);
+    $('popup').showModal();
+  }
+  reminded = true;
+}
+
+async function open_() {
+  show(true);
+  try { await refresh(); }
+  catch (e) { $('error').textContent = 'Could not load data: ' + e.message; }
+}
+
+$('login').addEventListener('submit', async event => {
+  event.preventDefault();
+  $('error').textContent = '';
+  const { error } = await db.auth.signInWithPassword({
+    email: $('email').value, password: $('password').value
+  });
+  if (error) $('error').textContent = error.message;
+  else open_();
+});
+
+$('logout').addEventListener('click', async () => {
+  await db.auth.signOut();
+  location.reload();
+});
+
+function page(id) {
+  document.querySelectorAll('main').forEach(m => m.hidden = m.id !== id);
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => page(b.dataset.page));
+
+const today = () => new Date().toISOString().slice(0, 10);
+let allAssets = [];
+
+// Runs one database change, shows any rule it broke, then reloads
+async function save(request) {
+  $('error').textContent = '';
+  const { error } = await request;
+  if (error) { $('error').textContent = error.message; scrollTo(0, 0); return false; }
+  await refresh();
+  return true;
+}
+
+function actions(...list) {
+  const box = document.createElement('span');
+  list.forEach(([label, run]) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = run;
+    box.appendChild(b);
+  });
+  return box;
+}
+
+// Fills a drop-down with [value, label] pairs
+function options(select, first, pairs) {
+  select.replaceChildren(new Option(first, ''), ...pairs.map(([v, t]) => new Option(t, v)));
+}
+
+let editing = null;
+$('assetForm').addEventListener('reset', () => {
+  editing = null;
+  $('assetTitle').textContent = 'Register asset';
+});
+
+function edit(a) {
+  const f = $('assetForm');
+  f.reset();
+  editing = a.id;
+  $('assetTitle').textContent = 'Edit ' + a.asset_tag;
+  ['asset_tag', 'name', 'category_id', 'serial_number', 'purchase_date', 'warranty_expiry']
+    .forEach(k => f.elements[k].value = a[k] ?? '');
+  scrollTo(0, 0);
+}
+
+function listAssets() {
+  const q = $('search').value.toLowerCase();
+  const rows = allAssets
+    .filter(a => [a.asset_tag, a.name, a.serial_number, a.status, a.categories.name]
+      .join(' ').toLowerCase().includes(q))
+    .map(a => {
+      const list = [['Edit', () => edit(a)]];
+      if (a.status === 'Available') list.push(['Retire', () =>
+        confirm('Retire ' + a.asset_tag + '? This is permanent.') &&
+        save(db.from('assets').update({ status: 'Retired' }).eq('id', a.id))]);
+      return [a.asset_tag, a.name, a.categories.name, a.serial_number, a.status, actions(...list)];
+    });
+  fill('assetList', ['Tag', 'Name', 'Category', 'Serial', 'Status', ''], rows);
+}
+$('search').addEventListener('input', listAssets);
+
+async function loadManage() {
+  const [assets, categories, departments, staff, assignments, maintenance] = await Promise.all([
+    read('assets', '*, categories(name)'),
+    read('categories', 'id, name'),
+    read('departments', 'id, name'),
+    read('staff', 'id, full_name, email, active, departments(name)'),
+    read('assignments', '*, assets(asset_tag, name), staff(full_name), departments(name)'),
+    read('maintenance', '*, assets(asset_tag, name, status)')
+  ]);
+  allAssets = assets.sort((a, b) => a.asset_tag.localeCompare(b.asset_tag));
+  listAssets();
+
+  const label = a => [a.id, a.asset_tag + ' ' + a.name];
+  const category = $('assetForm').elements.category_id;
+  const chosen = category.value;
+  options(category, 'Category', categories.map(c => [c.id, c.name]));
+  category.value = chosen;
+  options($('staffForm').elements.department_id, 'Department', departments.map(d => [d.id, d.name]));
+  options($('assignForm').elements.asset_id, 'Available asset',
+    allAssets.filter(a => a.status === 'Available').map(label));
+  options($('assignForm').elements.holder, 'Person or department', [
+    ...staff.filter(s => s.active).map(s => ['staff_id:' + s.id, s.full_name]),
+    ...departments.map(d => ['department_id:' + d.id, d.name + ' department'])
+  ]);
+  options($('maintForm').elements.asset_id, 'Asset',
+    allAssets.filter(a => a.status !== 'Retired').map(label));
+
+  fill('userList', ['Name', 'Email', 'Department', 'State', ''],
+    staff.sort((a, b) => a.id - b.id).map(s => [
+      s.full_name, s.email, s.departments.name, s.active ? 'Active' : 'Removed',
+      actions([s.active ? 'Remove' : 'Restore', () =>
+        (!s.active || confirm('Remove ' + s.full_name + '?')) &&
+        save(db.from('staff').update({ active: !s.active }).eq('id', s.id))])
+    ]));
+
+  fill('assignList', ['Asset', 'Assigned to', 'From', 'Returned'],
+    assignments.sort((a, b) => b.id - a.id).map(x => [
+      x.assets.asset_tag + ' ' + x.assets.name,
+      x.staff ? x.staff.full_name : x.departments.name + ' department',
+      x.assigned_date,
+      x.returned_date || actions(['Return', () =>
+        save(db.from('assignments').update({ returned_date: today() }).eq('id', x.id))])
+    ]));
+
+  fill('maintList', ['Asset', 'Work', 'Due', 'Started', 'Completed', 'Cost'],
+    maintenance.sort((a, b) => b.id - a.id).map(m => {
+      let last = m.completed_date;
+      if (!last && m.assets.status === 'Retired') last = '-';
+      else if (!last && !m.started_date) last = actions(['Start', () =>
+        save(db.from('maintenance').update({ started_date: today() }).eq('id', m.id))]);
+      else if (!last) last = actions(['Complete', () => {
+        const cost = prompt('Cost of the work (0 if free)', '0');
+        if (cost === null) return;
+        if (!(Number(cost) >= 0)) return alert('Enter the cost as a number, for example 150');
+        save(db.from('maintenance')
+          .update({ completed_date: today(), cost: Number(cost) }).eq('id', m.id));
+      }]);
+      return [m.assets.asset_tag, m.description, m.due_date, m.started_date || '-', last, m.cost ?? '-'];
+    }));
+}
+
+async function refresh() {
+  await Promise.all([loadDashboard(), loadManage()]);
+}
+
+function onSubmit(id, build) {
+  $(id).addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.target;
+    if (await save(build(Object.fromEntries(new FormData(form))))) form.reset();
+  });
+}
+onSubmit('assetForm', v => {
+  v.warranty_expiry = v.warranty_expiry || null;
+  return editing ? db.from('assets').update(v).eq('id', editing) : db.from('assets').insert(v);
+});
+onSubmit('staffForm', v => db.from('staff').insert(v));
+onSubmit('assignForm', v => {
+  const [column, id] = v.holder.split(':');
+  return db.from('assignments').insert({ asset_id: v.asset_id, [column]: id });
+});
+onSubmit('maintForm', v => db.from('maintenance').insert(v));
+
+db.auth.getSession().then(({ data }) => data.session ? open_() : show(false));
+</script>
+</body>
+</html>
